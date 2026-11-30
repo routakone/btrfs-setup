@@ -51,19 +51,25 @@ getdisks() {
   printf '%s\n' "${pkname:-$dev}"
 }
 
+# The exit status to ask of smartctl for a disk in standby. Its default, 2, is
+# also what it returns when it cannot open the disk.
+standby_status=3
+
+# Sets _RET to 2 if one of the disks $1 is in standby, to 1 if one of them could
+# not be asked, and to 0 otherwise.
 issleeping() {
-  local dev devs
-  devs=$1
-  local ret=0
-  _RET=0
+  local dev devs="$1" ret
   local IFS="$nl"
+  _RET=0
   for dev in $devs; do
-    smartctl -n standby -q errorsonly /dev/"$dev" || ret=$?
-    if [ "$ret" = 2 ]; then
+    ret=0
+    smartctl -n standby,"$standby_status" -q errorsonly /dev/"$dev" || ret=$?
+    if [ "$ret" = "$standby_status" ]; then
       _RET=2
       return 0
-    else
-      [ "$_RET" != 0 ] || _RET=$ret
+    elif [ "$ret" != 0 ]; then
+      warn "smartctl returned $ret for /dev/$dev"
+      _RET=1
     fi
   done
 }
