@@ -10,67 +10,45 @@ is_readonly() {
   findmnt -n -O ro --mountpoint "$1" > /dev/null
 }
 
-# dets only one of the devices in case of there being multiple
+# Sets _RET to the disks the btrfs filesystem mounted on $1 is on, one per
+# line.
 getdevs() {
-  local dev hdds=
+  local path="$1" mountdev dev uuid=
   # grep -v automount
-  local path="$1" mountdev
-  mountdev=$(findmnt -nvo SOURCE --target "$path" | grep -v '^systemd-')
-  if [ -h "$mountdev" ]; then
-    mountdev=$(readlink "$mountdev")
-  fi
+  mountdev=$(findmnt -nvo SOURCE --target "$path" | grep -v '^systemd-') \
+    || fail "$path: cannot find the device mounted there"
+  mountdev=$(readlink -f "$mountdev")
   mountdev=${mountdev##*/}
 
-  # shhh!
-  for dev in /sys/fs/btrfs/*/devices/*; do
-    bn=${dev##*/}
-    if [ "$bn" = "$mountdev" ]; then
-      uuid=${dev#/sys/fs/btrfs/}
-      uuid=${uuid%/devices/*}
-      break
-    fi
+  # The mount names only one of the devices of the filesystem.
+  for dev in /sys/fs/btrfs/*/devices/"$mountdev"; do
+    [ -e "$dev" ] || continue
+    uuid=${dev#/sys/fs/btrfs/}
+    uuid=${uuid%%/*}
+    break
   done
+  [ -n "$uuid" ] || fail "$path: $mountdev is not a device of a btrfs filesystem"
 
-  for dev in /sys/fs/btrfs/"$uuid"/devices/*; do
-    dev=${dev##*/}
-    #hdparm -q -S 240 -y "$_RET"
-    getslaves /sys/block/"$dev"/slaves
-    if [ -n "$hdds" ]; then
-      hdds="$hdds$nl$_RET"
-    else
-      hdds=$_RET
-    fi
-  done
-  _RET=$hdds
+  _RET=$(
+    for dev in /sys/fs/btrfs/"$uuid"/devices/*; do
+      getdisks "${dev##*/}"
+    done | sort -u
+  )
 }
 
-getslaves() {
-  local slavespath="$1"
-  local devs=
-  for dev in "$slavespath"/*; do
-    dev=${dev##"$slavespath"/}
-    case "$dev" in
-      dm-*)
-        slavespath=${slavespath}/$dev/slaves
-        getslaves "$slavespath"
-        if [ -n "$devs" ]; then
-          devs="$devs$nl$_RET"
-        else
-          devs=$_RET
-        fi
-        ;;
-      *)
-        # empty line in case of not a partition
-        dev=$(lsblk -no pkname /dev/"$dev" | grep -v '^$' | head -1)
-        if [ -n "$devs" ]; then
-          devs="$devs$nl$dev"
-        else
-          devs=$dev
-        fi
-        ;;
-    esac
-    _RET=$devs
+# Prints the disks the block device $1 is on, one per line.
+getdisks() {
+  local dev="$1" slave pkname found=
+  for slave in /sys/class/block/"$dev"/slaves/*; do
+    [ -e "$slave" ] || continue
+    found=1
+    getdisks "${slave##*/}"
   done
+  [ -z "$found" ] || return 0
+
+  # Not stacked on anything: a partition, or a whole disk, which has no parent.
+  pkname=$(lsblk -ndo pkname /dev/"$dev")
+  printf '%s\n' "${pkname:-$dev}"
 }
 
 issleeping() {
