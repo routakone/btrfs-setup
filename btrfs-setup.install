@@ -20,6 +20,4 @@ Mount the backup disk there and run
   install -d -m 0700 $backup/_btrbk/root
 EOF
   fi
-
-  systemctl daemon-reload
 }
