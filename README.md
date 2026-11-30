@@ -34,6 +34,22 @@ backup:
 - Videos
 - builds
 
+The same goes for these caches inside root. A snapshot does not descend into a
+nested subvolume, so each is created in place, as a subvolume inside `root`:
+- /var/cache/pacman/pkg
+- /var/cache/aurup/yay, which arch-setup creates as a subvolume when the path
+  is missing
+
+To turn an existing cache into a subvolume, drop it first:
+```
+rm -r /var/cache/pacman/pkg
+btrfs subvolume create /var/cache/pacman/pkg
+
+rm -r /var/cache/aurup/yay
+systemd-tmpfiles --create /usr/lib/tmpfiles.d/arch-setup.conf
+```
+The snapshots taken before that keep the old contents until they expire.
+
 # Setup snapshots and indexing without backups
 - Configure `/etc/big_backup.conf`.
 - Make .snapshots directory be pruned by mlocate.
