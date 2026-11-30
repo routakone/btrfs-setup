@@ -4,6 +4,8 @@ ConditionPathIsMountPoint=%f
 RequiresMountsFor=%f
 After=btrfs-balance@%i.service
 Before=btrfs-scrub@%i.service
+# multi-user.target starts this, but is not to wait for the scrub to end
+After=multi-user.target
 
 [Service]
 Nice=19
