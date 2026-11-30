@@ -4,7 +4,17 @@ _mkdir() {
 }
 
 post_install() {
-  local backup=/media/remote_backup
+  local top=/media/btrfs_root backup=/media/remote_backup
+
+  if mountpoint -q "$top"; then
+    _mkdir 0750 users "$top"/_btrbk_snap
+  else
+    cat <<EOF
+$top is not mounted, so the snapshot directory was not created.
+Mount the top level of the root filesystem there and run
+  install -d -m 0750 -g users $top/_btrbk_snap
+EOF
+  fi
 
   # Without the disk the directories would be created on the filesystem under
   # the mount point, and btrbk would take them for the backup disk.
@@ -21,4 +31,9 @@ Mount the backup disk there and run
   install -d -m 0700 $backup/_btrbk/root $backup/_btrbk/var_log
 EOF
   fi
+
+  cat <<EOF
+Mount $top and $backup with nosuid,nodev: the snapshots keep the setuid
+programs of the system as they were before an update.
+EOF
 }
