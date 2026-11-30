@@ -4,7 +4,7 @@ Description=Hourly backup of bigdata
 [Timer]
 OnCalendar=hourly
 Persistent=true
-AccuracySec=1h
+AccuracySec=10min
 
 [Install]
 WantedBy=timers.target
