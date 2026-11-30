@@ -1,2 +1,5 @@
 /*.tar.xz
 /*.tar.zst
+/src/
+/pkg/
+/btrfs-setup/
