@@ -1,5 +1,7 @@
 [Unit]
 Description=Btrfs balance on %f
+ConditionPathIsMountPoint=%f
+RequiresMountsFor=%f
 Before=btrfs-scrub@%i.service
 Before=btrfs-scrub-resume@%i.service
 
