@@ -12,12 +12,13 @@ Backup setup for btrfs filesystem.
 ```
 makepkg --install --syncdeps
 ```
-- Configure `/media/remote_backup` and `/media/btrfsroot` in fstab and check
+- Configure `/media/remote_backup` and `/media/btrfs_root` in fstab and check
   they are mounted.
 - systemctl enable --now backup-btrbk@daily.timer
 - systemctl enable --now backup-btrbk@hourly.timer
-- systemctl enable --now backup-hourly@<group>.timer
-- Also enable and start btrfs-scrub@.timer, -resume and -balance service.
+- For each btrfs filesystem enable `btrfs-scrub@<path>.timer`,
+  `btrfs-balance@<path>.timer` and `btrfs-scrub-resume@<path>.service`, where
+  `<path>` is its mount point as `systemd-escape --path` prints it: `-` for `/`.
 
 The following paths inside home should be in separate subvolumes to prevent their
 backup:
