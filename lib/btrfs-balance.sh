@@ -28,6 +28,6 @@ case "$status" in
     trap 'pause_balance' TERM
     # & to be trappable
     btrfs balance start -dusage=85 -musage=50 "$fs" &
-    wait || warn_sd 'balance failed' # || for enospace
+    wait "$!" || warn_sd 'balance failed' # || for enospace
     ;;
 esac
