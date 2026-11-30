@@ -23,6 +23,15 @@ case "$status" in
     notice_sd "Not starting balance of $fs: already running"
     exit 0
     ;;
+  *paused*)
+    # Stopping this service pauses the balance, and starting a new one is
+    # refused while there is a paused one.
+    notice_sd "Resuming the paused balance of $fs"
+    trap 'pause_balance' TERM
+    # & to be trappable
+    btrfs balance resume "$fs" &
+    wait "$!" || warn_sd 'balance failed' # || for enospace
+    ;;
   *)
     notice_sd "Balancing $fs"
     trap 'pause_balance' TERM
