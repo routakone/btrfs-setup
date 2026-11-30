@@ -90,46 +90,4 @@ issleeping() {
   done
 }
 
-
-btrfs_env_from_subvol() {
-  BTRFS_SUBVOL="$1"
-  #Snapshot directories for the subvols.
-  SUBVOL_LOCAL_SNAP=$BTRFS_LOCAL_SNAPSHOTS/$BTRFS_SUBVOL
-  SUBVOL_REMOTE_SNAP=$BTRFS_REMOTE_SNAPSHOTS/$BTRFS_SUBVOL
-}
-
-fail_clean() {
-  [ -n "${SUBVOL_LOCK:-}" ] && subvol_unlock
-  fail "$@"
-}
-
-
-subvol_delete_remote() {
-  local snapname="$1"
-  #subvol_get_remoteid "$snapname"
-  #local "subvolid=$_RET"
-  #[ -n "$subvolid" ] || return 1
-  #btrfs qgroup destroy 0/$subvolid $BTRFS_REMOTE_MOUNTPOINT
-  btrfs subvolume delete "$SUBVOL_REMOTE_SNAP/$snapname"
-}
-
-subvol_get_remoteid() {
-  _RET=$(btrfs subvol list "$BTRFS_REMOTE_MOUNTPOINT" | awk "\$9 == \"${SUBVOL_REMOTE_SNAP#"$BTRFS_REMOTE_MOUNTPOINT"/}/$1\" { print \$2 }")
-}
-
-
-subvol_delete_local() {
-  local "snapname=$1"
-  #subvol_get_localid "$snapname"
-  #local "subvolid=$_RET"
-  #[ -n "$subvolid" ] || return 1
-  #btrfs qgroup destroy 0/$subvolid $BTRFS_LOCAL_MOUNTPOINT
-  btrfs subvolume delete "$SUBVOL_LOCAL_SNAP/$snapname"
-}
-
-subvol_get_localid() {
-  _RET=$(btrfs subvol list "$BTRFS_LOCAL_MOUNTPOINT" | awk "\$9 == \"${SUBVOL_LOCAL_SNAP#"$BTRFS_LOCAL_MOUNTPOINT"/}/$1\" { print \$2 }")
-}
-
-# TODO ok?
 # vim:set ft=sh
