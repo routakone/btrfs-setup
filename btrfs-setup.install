@@ -1,14 +1,25 @@
-post_install() {
-  mkdir -pm 0750 /media/remote_backup/_btrbk
-  chown root:users /media/remote_backup/_btrbk
-  mkdir -pm 0750 /media/remote_backup/_btrbk/home
-  chown root:users /media/remote_backup/_btrbk/home
-  mkdir -pm 0700 /media/remote_backup/_btrbk/root
-  chown root: /media/remote_backup/_btrbk/root
-
-  systemctl daemon-reload
+# Creates the directory $3 with the mode $1 and the group $2 unless it exists.
+_mkdir() {
+  [ -d "$3" ] || install -d -m "$1" -g "$2" "$3"
 }
 
-post_upgrade() {
-  post_install "$@"
+post_install() {
+  local backup=/media/remote_backup
+
+  # Without the disk the directories would be created on the filesystem under
+  # the mount point, and btrbk would take them for the backup disk.
+  if mountpoint -q "$backup"; then
+    _mkdir 0750 users "$backup"/_btrbk
+    _mkdir 0750 users "$backup"/_btrbk/home
+    _mkdir 0700 root "$backup"/_btrbk/root
+  else
+    cat <<EOF
+$backup is not mounted, so the backup directories were not created.
+Mount the backup disk there and run
+  install -d -m 0750 -g users $backup/_btrbk $backup/_btrbk/home
+  install -d -m 0700 $backup/_btrbk/root
+EOF
+  fi
+
+  systemctl daemon-reload
 }
