@@ -12,12 +12,13 @@ post_install() {
     _mkdir 0750 users "$backup"/_btrbk
     _mkdir 0750 users "$backup"/_btrbk/home
     _mkdir 0700 root "$backup"/_btrbk/root
+    _mkdir 0700 root "$backup"/_btrbk/var_log
   else
     cat <<EOF
 $backup is not mounted, so the backup directories were not created.
 Mount the backup disk there and run
   install -d -m 0750 -g users $backup/_btrbk $backup/_btrbk/home
-  install -d -m 0700 $backup/_btrbk/root
+  install -d -m 0700 $backup/_btrbk/root $backup/_btrbk/var_log
 EOF
   fi
 }
