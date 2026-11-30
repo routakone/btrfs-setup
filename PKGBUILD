@@ -32,15 +32,16 @@ package() {
   install -m755 bin/* "$pkgdir"/usr/bin/
 
   mkdir -p "$pkgdir"/usr/lib/$pkgname
-  install -m644 lib/$pkgname.sh "$pkgdir"/usr/lib/$pkgname
   install -m755 lib/*.sh "$pkgdir"/usr/lib/$pkgname
+  # sourced, not run
+  chmod 644 "$pkgdir"/usr/lib/$pkgname/$pkgname.sh
 
   install -D -m644 etc/big_backup.conf "$pkgdir"/etc/big_backup.conf
   install -D -m644 etc/btrbk.conf "$pkgdir"/etc/btrbk/btrbk.conf
 
   mkdir -p "$pkgdir"/usr/lib/systemd
   cp -r systemd "$pkgdir"/usr/lib/systemd/system
-  chmod u=wrX,og=rX "$pkgdir"/usr/lib/systemd/system
+  chmod -R u=rwX,og=rX "$pkgdir"/usr/lib/systemd/system
 }
 
 # vim: filetype=PKGBUILD
