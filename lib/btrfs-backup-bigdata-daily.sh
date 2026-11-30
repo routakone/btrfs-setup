@@ -2,12 +2,13 @@
 set -eu
 
 . /etc/big_backup.conf
+. /usr/lib/btrfs-setup/btrfs-setup.sh
 
 umask 077
 for dataroot in $BTRFS_BIGDATA; do
   mountpoint -q "$dataroot" || { echo "$dataroot: not mounted" >&2; continue; }
 
-  if grep -q "$dataroot.*\sro[\s,]" /proc/mounts; then
+  if is_readonly "$dataroot"; then
     echo "$dataroot: ro" >&2
     continue
   fi

@@ -5,6 +5,10 @@
 nl='
 '
 
+# Whether what is mounted on $1 is read-only.
+is_readonly() {
+  findmnt -n -O ro --mountpoint "$1" > /dev/null
+}
 
 # dets only one of the devices in case of there being multiple
 getdevs() {

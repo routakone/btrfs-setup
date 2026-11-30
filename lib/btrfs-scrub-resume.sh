@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-. /usr/lib/shlib.sh
+. /usr/lib/btrfs-setup/btrfs-setup.sh
 
 fs=$1
 
@@ -13,7 +13,7 @@ done
 
 case "$status" in
   *aborted*|*interrupted*)
-    if grep -q "$fs.*\sro[\s,]" /proc/mounts; then
+    if is_readonly "$fs"; then
       notice_sd "Resuming scrub of $fs (ro)"
       btrfs scrub resume -Br "$fs"
     else

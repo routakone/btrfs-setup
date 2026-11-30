@@ -16,7 +16,7 @@ for dataroot in $BTRFS_BIGDATA; do
     exit "$_RET"
   fi
 
-  if grep -q "$dataroot.*\sro[\s,]" /proc/mounts; then
+  if is_readonly "$dataroot"; then
     echo "$dataroot: ro" >&2
     continue
   fi
