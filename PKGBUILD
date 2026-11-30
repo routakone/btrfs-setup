@@ -8,7 +8,11 @@ license=('Apache-2.0')
 url="https://github.com/user827/$pkgname.git"
 arch=('any')
 depends=(btrfs-progs shlib btrbk compsize)
-optdepends=(smtp-forwarder)
+optdepends=(
+  smtp-forwarder
+  'smartmontools: to leave sleeping disks alone in the bigdata snapshots'
+  'plocate: for the content lists of the bigdata filesystems'
+)
 backup=('etc/big_backup.conf' 'etc/btrbk/btrbk.conf')
 source=("$pkgname::git+file://$PWD?signed")
 validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # user827
