@@ -1,22 +1,27 @@
 #!/bin/bash
 set -eu
 
-# Get the difference between the last and second to last backups.
+# Get the difference between the last and second to last snapshots of a
+# subvolume, named as in the snapshot directory: bbackup-diff home
 
 . /etc/big_backup.conf
+snapshots=${BTRFS_LOCAL_SNAPSHOTS:-/media/btrfs_root/_btrbk_snap}
 
+if [ $# -ne 1 ]; then
+  echo "usage: ${0##*/} <snapshot name>" >&2
+  exit 2
+fi
 subvol=$1
 
-cd "$BTRFS_LOCAL_SNAPSHOTS"
+cd "$snapshots"
 
 vols=("$subvol".*)
 if [ "${#vols[@]}" -lt 2 ]; then
-  echo "No two subvolumes found" >&2
+  echo "No two snapshots of $subvol found in $snapshots" >&2
   exit 1
 fi
 
 printf "%s\n" "--- ${vols[-2]}"
 printf "%s\n" "+++ ${vols[-1]}"
 
-fulls=("${vols[@]/#/$BTRFS_LOCAL_SNAPSHOTS/}")
-btrbk diff "${fulls[-2]}" "${fulls[-1]}"
+btrbk diff "$snapshots/${vols[-2]}" "$snapshots/${vols[-1]}"
