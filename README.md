@@ -33,6 +33,7 @@ backup:
 - .local/share/Steam
 - Videos
 - builds
+- .cache
 
 The same goes for these caches inside root. A snapshot does not descend into a
 nested subvolume, so each is created in place, as a subvolume inside `root`:
