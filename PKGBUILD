@@ -1,7 +1,8 @@
 # Maintainer: me
 
 pkgname=btrfs-setup
-pkgver=1.0.0.r5.gcfd6c60
+# Taken from the checkout. With no pkgver() makepkg leaves this file alone
+pkgver=$(git describe | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g')
 pkgrel=1
 pkgdesc='Btrfs backups and scrubs'
 license=('Apache-2.0')
@@ -14,16 +15,11 @@ optdepends=(
   'plocate: for the content lists of the bigdata filesystems'
 )
 backup=('etc/big_backup.conf' 'etc/btrbk/btrbk.conf')
-source=("$pkgname::git+file://$PWD?signed")
+source=("$pkgname::git+file://$PWD#commit=$(git rev-parse HEAD)?signed")
 validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # user827
 sha256sums=(SKIP)
 
 install=$pkgname.install
-
-pkgver() {
-  cd "$pkgname"
-  git describe | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
-}
 
 package() {
   cd "$pkgname"
