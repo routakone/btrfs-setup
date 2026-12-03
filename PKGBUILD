@@ -6,7 +6,7 @@ pkgver=$(git describe | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g')
 pkgrel=1
 pkgdesc='Btrfs backups and scrubs'
 license=('Apache-2.0')
-url="https://github.com/user827/$pkgname.git"
+url="https://github.com/routakone/$pkgname.git"
 arch=('any')
 depends=(btrfs-progs shlib btrbk compsize)
 optdepends=(
@@ -16,7 +16,7 @@ optdepends=(
 )
 backup=('etc/big_backup.conf' 'etc/btrbk/btrbk.conf')
 source=("$pkgname::git+file://$PWD#commit=$(git rev-parse HEAD)?signed")
-validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # user827
+validpgpkeys=(D47AF080A89B17BA083053B68DFE60B7327D52D6) # routakone
 sha256sums=(SKIP)
 
 install=$pkgname.install
